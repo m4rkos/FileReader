@@ -10,6 +10,7 @@ public class FileReaderTests
     private string TempXmlFile;
     private string TempTextFile;
     private string TempJsonFile;
+    private string TempEncryptedJsonFile;
 
     [TestInitialize]
     public void Setup()
@@ -17,6 +18,7 @@ public class FileReaderTests
         TempXmlFile = $"temp_test_{System.Guid.NewGuid()}.xml";
         TempTextFile = $"temp_test_{System.Guid.NewGuid()}.txt";
         TempJsonFile = $"temp_test_{System.Guid.NewGuid()}.json";
+        TempEncryptedJsonFile = $"temp_test_{System.Guid.NewGuid()}.json";
 
         // XML is "<root>test</root>" reversed: ">toor/<tset>toor<"
         File.WriteAllText(TempXmlFile, ">toor/<tset>toor<");
@@ -26,6 +28,9 @@ public class FileReaderTests
 
         // JSON text for version 7 test
         File.WriteAllText(TempJsonFile, "{\"key\":\"value\"}");
+
+        // Encrypted JSON text for version 8 test
+        File.WriteAllText(TempEncryptedJsonFile, "}\"eulav\":\"yek\"{");
     }
 
     [TestCleanup]
@@ -34,6 +39,7 @@ public class FileReaderTests
         if (File.Exists(TempXmlFile)) File.Delete(TempXmlFile);
         if (File.Exists(TempTextFile)) File.Delete(TempTextFile);
         if (File.Exists(TempJsonFile)) File.Delete(TempJsonFile);
+        if (File.Exists(TempEncryptedJsonFile)) File.Delete(TempEncryptedJsonFile);
     }
 
     [TestMethod]
@@ -72,6 +78,38 @@ public class FileReaderTests
     {
         // Arrange
         IFileReader jsonReader = new JsonFileReader();
+
+        // Act
+        var content = jsonReader.Read(TempJsonFile);
+
+        // Assert
+        StringAssert.Contains(content, "\"key\":\"value\"");
+    }
+
+    [TestMethod]
+    public void V8_CanReadEncryptedJsonFile()
+    {
+        // Arrange
+        IFileReader baseReader = new TextFileReader();
+        IEncryptionProvider encryption = new ReverseEncryptionProvider();
+        IFileReader encryptedReader = new EncryptedFileReader(baseReader, encryption);
+        IFileReader jsonReader = new JsonFileReader(encryptedReader);
+
+        // Act
+        var content = jsonReader.Read(TempEncryptedJsonFile);
+
+        // Assert
+        StringAssert.Contains(content, "\"key\":\"value\"");
+    }
+
+    [TestMethod]
+    public void V9_CanReadSecureJsonFile()
+    {
+        // Arrange
+        IFileReader baseReader = new TextFileReader();
+        IRoleBasedSecurityProvider security = new DummyRoleBasedSecurityProvider();
+        IFileReader secureReader = new SecureFileReader(baseReader, security, "admin");
+        IFileReader jsonReader = new JsonFileReader(secureReader);
 
         // Act
         var content = jsonReader.Read(TempJsonFile);
