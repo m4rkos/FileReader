@@ -49,3 +49,10 @@ This repository was implemented iteratively with the following tag history mappi
 - `v8` - Enabled Encrypted JSON Reading
 - `v9` - Enabled Secure JSON Reading
 - `bonus` - Interactive CLI App
+
+---
+
+## 👨‍💻 Author
+
+**Marcos Eduardo**
+- [GitHub: @m4rkos](https://github.com/m4rkos)

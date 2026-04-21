@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="FileReader.CLI/FileReader.CLI.csproj" />
   <Project Path="FileReader.Core/FileReader.Core.csproj" />
+  <Project Path="FileReader.Test/FileReader.Test.csproj" />
 </Solution>
